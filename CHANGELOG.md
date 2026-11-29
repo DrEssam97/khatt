@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `khatt.pillow` (`text`, `textbbox`, `textlength` and `routing()`) now draws any text
+  with Arabic in it, not only text with Arabic letters. A word of Arabic-Indic digits
+  such as `١٢٪`, or Arabic punctuation on its own, went to Pillow and came out as boxes
+  in fonts without those characters, such as Pillow's default font.
+
 ## [0.18.0] - 2026-11-22
 
 ### Added

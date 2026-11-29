@@ -2,7 +2,8 @@
 
 :func:`text`, :func:`textbbox` and :func:`textlength` take the same arguments as
 ``ImageDraw.text``, ``textbbox`` and ``textlength`` (with the ``ImageDraw`` first).
-Text with Arabic letters is drawn by khatt, so it comes out the same whether or not
+Text with Arabic (letters, Arabic-Indic digits or Arabic punctuation) is drawn by
+khatt, so it comes out the same whether or not
 Pillow has Raqm. Text that was already shaped with arabic_reshaper and
 ``get_display`` is turned back first (see :func:`khatt.unreshape`), so old code that
 pre-shapes keeps working when Pillow starts shaping too. Any other text goes to Pillow
@@ -53,13 +54,32 @@ _ORIGINALS: dict[str, Callable[..., Any]] = {
 _routing = threading.RLock()
 
 
+_ARABIC_BLOCKS = (
+    (0x0600, 0x06FF),
+    (0x0750, 0x077F),
+    (0x0870, 0x08FF),
+    (0xFB50, 0xFDFF),
+    (0xFE70, 0xFEFF),
+)
+"""Unicode's Arabic blocks: letters, Arabic-Indic digits, Arabic punctuation and marks."""
+
+
+def _is_arabic(char: str) -> bool:
+    code = ord(char)
+    return any(low <= code <= high for low, high in _ARABIC_BLOCKS)
+
+
 def _arabic(text: object) -> str | None:
-    """``text`` ready for khatt if it holds Arabic letters, else ``None``."""
+    """``text`` ready for khatt if it holds Arabic, else ``None``.
+
+    Any Arabic character counts, not only letters: a price in Arabic-Indic digits
+    (``١٬٢٥٠``) or an Arabic percent sign also needs a font that has it.
+    """
     if not isinstance(text, str):
         return None
     if is_reshaped(text):
         return unreshape(text)
-    if any(unicodedata.bidirectional(char) == "AL" for char in text):
+    if any(unicodedata.bidirectional(char) == "AL" or _is_arabic(char) for char in text):
         return text
     return None
 
