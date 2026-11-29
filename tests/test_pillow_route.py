@@ -46,6 +46,20 @@ class TestText:
         plain.text((10, 10), "Hello 2026", fill="black", font=FONT)
         assert image.tobytes() == expected.tobytes()
 
+    @pytest.mark.parametrize("text", ["١٢٪", "١٬٢٥٠٫٥", "؟", "صفحة ١٥"])
+    def test_arabic_without_letters_is_drawn_by_khatt(self, text: str) -> None:
+        # Pillow's default font has no Arabic-Indic digits or Arabic punctuation, so
+        # these come out as boxes unless khatt draws them, letters or not.
+        font = ImageFont.load_default()
+        image, draw = canvas()
+        khatt.pillow.text(draw, (10, 10), text, fill="black", font=font)
+        boxes, plain = canvas()
+        plain.text((10, 10), text, fill="black", font=font)
+        assert image.tobytes() != boxes.tobytes()
+        assert khatt.pillow.textbbox(draw, (10, 10), text, font=font) == khatt.text_bbox(
+            text, xy=(10, 10), font="noto-naskh", size_px=round(font.size)
+        )
+
     def test_reshaped_text_is_drawn_as_typed(self) -> None:
         typed, draw = canvas()
         khatt.pillow.text(draw, (10, 10), ARABIC, fill="black", font=FONT)

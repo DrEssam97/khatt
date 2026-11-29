@@ -305,7 +305,8 @@ khatt lines.txt --ocr-data data/ --font amiri,cairo --augment --seed 1
 
 `khatt.pillow` has Pillow's own text calls, with the `ImageDraw` first: `text`,
 `textbbox` and `textlength` take the same arguments as `ImageDraw.text`, `textbbox`
-and `textlength`. Text with Arabic letters is drawn by khatt, so it is the same with or
+and `textlength`. Text with Arabic (letters, Arabic-Indic digits or punctuation) is
+drawn by khatt, so it is the same with or
 without Raqm, and strings already shaped with arabic_reshaper and `get_display` are
 turned back first, so they stay right when Pillow starts shaping too. Everything else
 goes to Pillow untouched.
