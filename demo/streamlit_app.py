@@ -217,7 +217,8 @@ def text_input(
     label: str, value: str, key: str, *, area: bool = False, limit: int = MAX_CHARS
 ) -> str | None:
     widget = st.text_area if area else st.text_input
-    text = (widget(label, value, key=key) or "").strip()[:limit]
+    hint = "No Arabic keyboard? Edit the sample text, or paste some from anywhere."
+    text = (widget(label, value, key=key, help=hint) or "").strip()[:limit]
     if not text:
         st.info("Type some Arabic text to see it drawn.")
         return None
@@ -261,28 +262,48 @@ with heading:
         "vowel marks in place. No system libraries, the same on Windows, macOS and Linux."
     )
 with links:
-    star, docs, pypi = st.columns(3)
-    star.link_button("⭐ Star on GitHub", REPO, type="primary", width="stretch")
-    docs.link_button("📖 Docs", DOCS, width="stretch")
-    pypi.link_button("📦 PyPI", "https://pypi.org/project/khatt/", width="stretch")
+    star, docs, pypi = st.columns([2, 1, 1])
+    star.link_button(
+        "Star on GitHub", REPO, icon=":material/star:", type="primary", width="stretch"
+    )
+    docs.link_button("Docs", DOCS, icon=":material/menu_book:", width="stretch")
+    pypi.link_button(
+        "PyPI", "https://pypi.org/project/khatt/", icon=":material/inventory_2:", width="stretch"
+    )
     st.code("pip install khatt", language="bash")
 
-tabs = st.tabs(
+(
+    compare_tab,
+    ocr_tab,
+    caption_tab,
+    art_tab,
+    shape_tab,
+    poetry_tab,
+    svg_tab,
+    receipt_tab,
+    terminal_tab,
+    zakhrafa_tab,
+) = st.tabs(
     [
-        "⚖️ Pillow vs khatt",
-        "✨ Word art",
-        "❤️ Shapes",
-        "📜 Poetry",
-        "🎬 Captions",
-        "🧠 OCR data",
-        "🧾 Receipts",
-        "🔷 SVG",
-        "🖥️ Terminal",
-        "🔤 Zakhrafa",
+        ":material/compare: Pillow vs khatt",
+        ":material/document_scanner: OCR data",
+        ":material/subtitles: Captions",
+        ":material/auto_awesome: Word art",
+        ":material/favorite: Shapes",
+        ":material/menu_book: Poetry",
+        ":material/polyline: SVG",
+        ":material/receipt_long: Receipts",
+        ":material/terminal: Terminal",
+        ":material/brush: Zakhrafa",
     ]
 )
 
-with tabs[0]:
+with compare_tab:
+    st.markdown(
+        "**Arabic letters change shape to join their neighbours, and read right to left.** "
+        "On the left, Pillow draws each letter on its own and backwards. On the right, khatt "
+        "draws the same text the way it should look."
+    )
     example = st.pills("Try an example", EXAMPLES, default=EXAMPLES[0])
     left, middle, right = st.columns([2, 1, 1])
     with left:
@@ -291,6 +312,7 @@ with tabs[0]:
     size = right.slider("Size (px)", 32, 120, 72, step=4)
     if text:
         before, after = compare(text, font, size)
+        width, height = Image.open(io.BytesIO(before)).size
         pillow_column, khatt_column = st.columns(2, gap="large")
         with pillow_column:
             st.markdown(
@@ -305,7 +327,12 @@ with tabs[0]:
             )
             st.image(after)
         st.code(
-            f'khatt.draw_text(image, xy, "{_short(text)}", font="{font}", size_px={size})',
+            "from PIL import Image\nimport khatt\n\n"
+            f'image = Image.new("RGB", ({width}, {height}), "white")\n'
+            f'khatt.draw_text(image, ({width - 40}, {height // 2}), "{_short(text, 60)}", '
+            f'font="{font}", '
+            f'size_px={size}, anchor="rm")\n'
+            'image.save("arabic.png")',
             language="python",
         )
         if features.check("raqm"):
@@ -318,7 +345,7 @@ with tabs[0]:
                 "needs neither."
             )
 
-with tabs[1]:
+with art_tab:
     columns = st.columns([2, 1, 1, 1])
     with columns[0]:
         text = text_input("Text", "خط جميل", key="art-text")
@@ -335,7 +362,7 @@ with tabs[1]:
         code = f'khatt.word_art("{_short(text)}", effect="{effect}", font="{font}"{extra})'
         result(picture, f"khatt-{effect}", code)
 
-with tabs[2]:
+with shape_tab:
     st.caption(
         "Each line is stretched with kashida (ـ) to fill the shape, as a calligrapher would."
     )
@@ -355,7 +382,7 @@ with tabs[2]:
         code = f'khatt.calligram(text, "{outline}", font="{font}"{extra})'
         result(picture, f"khatt-{outline}", code, width=560)
 
-with tabs[3]:
+with poetry_tab:
     st.subheader("A poem in two columns")
     st.caption("One verse per line, its halves split by ***. Both columns get straight edges.")
     left, right = st.columns([3, 1])
@@ -377,7 +404,7 @@ with tabs[3]:
             'khatt.draw_text(image, xy, text, align="justify", max_width=390)', language="python"
         )
 
-with tabs[4]:
+with caption_tab:
     st.caption(
         "khatt.video.TextClip replaces moviepy's TextClip, and word_captions lights up each "
         "word as it's said, from Whisper's word timings. Move the slider to light up a word."
@@ -397,7 +424,7 @@ with tabs[4]:
             language="python",
         )
 
-with tabs[5]:
+with ocr_tab:
     st.caption(
         "Line images for training Arabic OCR, with labels that match the picture exactly and a "
         "box for every word. Download them as a dataset that Hugging Face datasets and "
@@ -454,7 +481,7 @@ with tabs[5]:
             type="primary",
         )
 
-with tabs[6]:
+with receipt_tab:
     st.caption(
         "Receipts for thermal printers: black and white, the printer's exact width, items and "
         "prices on the right sides."
@@ -475,7 +502,7 @@ with tabs[6]:
         code = f'khatt.receipt_image(rows, width="{width}", title="{_short(title)}")'
         result(receipt(body, title, footer, width), "khatt-receipt", code, width=380)
 
-with tabs[7]:
+with svg_tab:
     st.caption("The same text as vector outlines, for the web, design tools and cutting machines.")
     left, middle, right = st.columns([2, 1, 1])
     with left:
@@ -493,12 +520,12 @@ with tabs[7]:
             )
             right.download_button("Download SVG", drawing, "khatt.svg", "image/svg+xml")
 
-with tabs[8]:
+with terminal_tab:
     columns = st.columns([2, 1, 1, 1, 1])
     with columns[0]:
         text = text_input("Text (up to 20 characters)", "خط جميل", key="terminal-text", limit=20)
     style = columns[1].selectbox(
-        "Style", khatt.list_styles(), index=khatt.list_styles().index("blocks")
+        "Style", khatt.list_styles(), index=khatt.list_styles().index("quadrants")
     )
     font = columns[2].selectbox("Font", FONTS, index=FONTS.index("amiri"), key="terminal-font")
     palettes = ["none", *khatt.list_palettes()]
@@ -515,7 +542,7 @@ with tabs[8]:
         with st.expander("The text itself, to paste into a terminal"):
             st.code(drawing, language=None)
 
-with tabs[9]:
+with zakhrafa_tab:
     left, right = st.columns(2, gap="large")
     with left:
         st.subheader("Zakhrafa")
