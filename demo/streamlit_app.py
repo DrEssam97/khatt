@@ -102,8 +102,9 @@ with compare_tab:
         st.caption("Pillow on this server has Raqm, so it can shape Arabic too.")
     else:
         st.caption(
-            "Pillow on this server has no Raqm (it needs libraqm and FriBiDi installed on the "
-            "system), so it draws each letter on its own, left to right. khatt needs neither."
+            "Pillow's wheels include Raqm, its text layout engine, but Raqm only works when the "
+            "FriBiDi library is installed on the system. It isn't on this server, so Pillow draws "
+            "each letter on its own, left to right. khatt needs neither."
         )
     example = st.pills("Examples", EXAMPLES, default=EXAMPLES[0])
     left, middle, right = st.columns([2, 1, 1])
