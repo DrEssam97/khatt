@@ -70,7 +70,7 @@ packages = ["khatt"]
 
 [tool.hatch.build.targets.sdist]
 # README media is served from GitHub, khatt-fonts is a package of its own, and the
-# demo is a Hugging Face Space: keep them out of the source package.
+# demo runs on Streamlit Community Cloud: keep them out of the source package.
 exclude = ["docs/assets", "packages", "demo"]
 
 [dependency-groups]
