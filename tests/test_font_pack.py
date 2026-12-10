@@ -20,7 +20,7 @@ LETTERS = "ابتثجحخدذرزسشصضطظعغفقكلمنهوي"
 
 
 def test_the_pack_is_complete() -> None:
-    assert len(FONTS) == 22
+    assert len(FONTS) == 25
     assert sorted(name for names in STYLES.values() for name in names) == sorted(FONTS)
     assert all(path.is_file() for path in FONTS.values())
 

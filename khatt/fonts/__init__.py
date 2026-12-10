@@ -20,28 +20,26 @@ import uharfbuzz as hb
 
 _FONT_DIR = Path(__file__).resolve().parent
 
-# Cairo, Noto Naskh Arabic, Reem Kufi and Rubik are variable-font builds,
-# rendered at their Regular weight (khatt.shaping.REGULAR_WEIGHT) rather than
-# their default instance, which for Rubik is Light; the rest are static builds.
+# Cairo, Noto Naskh Arabic and Rubik are variable-font builds, rendered at
+# their Regular weight (khatt.shaping.REGULAR_WEIGHT) rather than their
+# default instance, which for Rubik is Light; the rest are static builds.
 _REGISTRY: dict[str, str] = {
     "amiri": "Amiri-Regular.ttf",
-    "aref-ruqaa": "ArefRuqaa-Regular.ttf",
     "cairo": "Cairo-Regular.ttf",
     "lalezar": "Lalezar-Regular.ttf",
     "noto-naskh": "NotoNaskhArabic-Regular.ttf",
-    "rakkas": "Rakkas-Regular.ttf",
-    "reem-kufi": "ReemKufi-Regular.ttf",
     "rubik": "Rubik-Regular.ttf",
 }
 
 _STYLES: dict[str, str] = {
     "display": "lalezar",
-    "kufi": "reem-kufi",
     "modern": "cairo",
     "naskh": "amiri",
-    "ruqaa": "aref-ruqaa",
 }
 """Calligraphy styles, and the bundled font each name draws with."""
+
+_MOVED = frozenset({"aref-ruqaa", "kufi", "rakkas", "reem-kufi", "ruqaa"})
+"""Font and style names bundled before khatt 0.19, now in khatt-fonts 1.1."""
 
 Font = str | os.PathLike[str]
 """A bundled font name (see :func:`available_fonts`) or a font file path."""
@@ -97,8 +95,13 @@ def font_path(font: Font) -> Path:
             return fonts[key]
     path = Path(font).expanduser()
     if not path.is_file():
+        if isinstance(font, str) and font.strip().lower() in _MOVED:
+            install = "pip install -U khatt-fonts" if _pack()[0] else 'pip install "khatt[fonts]"'
+            raise KeyError(
+                f"font {font!r} comes with the khatt-fonts package since khatt 0.19: {install}"
+            )
         available = ", ".join(available_fonts())
-        more = "" if _pack()[0] else "; `pip install khatt-fonts` adds 22 more"
+        more = "" if _pack()[0] else '; `pip install "khatt[fonts]"` adds 25 more'
         raise KeyError(
             f"unknown font {os.fspath(font)!r}; available fonts: {available}, "
             f"or the path to a .ttf/.otf file{more}"

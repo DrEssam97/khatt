@@ -165,7 +165,6 @@ class TestFontFiles:
         ("amiri", {}),  # static font: nothing to set
         ("cairo", {"wght": REGULAR_WEIGHT}),
         ("noto-naskh", {"wght": REGULAR_WEIGHT}),
-        ("reem-kufi", {"wght": REGULAR_WEIGHT}),
         ("rubik", {"wght": REGULAR_WEIGHT}),  # its default instance is Light (300)
     ],
 )
@@ -246,8 +245,6 @@ class TestStyles:
         ("style", "font"),
         [
             ("naskh", "amiri"),
-            ("ruqaa", "aref-ruqaa"),
-            ("kufi", "reem-kufi"),
             ("display", "lalezar"),
             ("modern", "cairo"),
         ],
@@ -256,13 +253,31 @@ class TestStyles:
         assert font_path(style) == font_path(font)
 
     def test_styles_ignore_case(self) -> None:
-        assert font_path(" KUFI ") == font_path("reem-kufi")
+        assert font_path(" NASKH ") == font_path("amiri")
 
     def test_styles_are_not_listed_as_fonts(self) -> None:
-        assert "kufi" not in available_fonts()
+        assert "naskh" not in available_fonts()
 
     def test_styles_work_where_a_font_is_taken(self) -> None:
-        assert khatt.render("خط", font="ruqaa").strip()
+        assert khatt.render("خط", font="display").strip()
+
+
+class TestMovedFonts:
+    """Fonts khatt bundled before 0.19 now come with khatt-fonts, and say so."""
+
+    @pytest.mark.parametrize("name", ["rakkas", "Reem-Kufi", "aref-ruqaa", "kufi", " ruqaa "])
+    def test_without_the_pack(self, name: str, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setitem(sys.modules, "khatt_fonts", None)
+        with pytest.raises(
+            KeyError, match=r'khatt-fonts package since khatt 0\.19: pip install "khatt\[fonts\]"'
+        ):
+            font_path(name)
+
+    def test_with_an_older_pack(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        stand_in = SimpleNamespace(fonts=lambda: {"demo": font_path("amiri")}, styles=dict)
+        monkeypatch.setitem(sys.modules, "khatt_fonts", stand_in)
+        with pytest.raises(KeyError, match="pip install -U khatt-fonts"):
+            font_path("rakkas")
 
 
 class TestFontPack:
@@ -273,7 +288,7 @@ class TestFontPack:
         path = font_path("amiri")
         stand_in = SimpleNamespace(
             fonts=lambda: {"demo": path, "other": path},
-            styles=lambda: {"fancy": ["other", "demo"], "kufi": ["demo"]},
+            styles=lambda: {"fancy": ["other", "demo"], "naskh": ["demo"]},
         )
         monkeypatch.setitem(sys.modules, "khatt_fonts", stand_in)
         return path
@@ -289,7 +304,7 @@ class TestFontPack:
         assert font_path("fancy") == pack
 
     def test_a_bundled_style_stays_bundled(self, pack: Path) -> None:
-        assert font_path("kufi").name == "ReemKufi-Regular.ttf"
+        assert font_path("naskh").name == "Amiri-Regular.ttf"
 
     def test_styles_are_not_listed_as_fonts(self, pack: Path) -> None:
         assert "fancy" not in available_fonts()
@@ -304,5 +319,5 @@ class TestFontPack:
     ) -> None:
         monkeypatch.setitem(sys.modules, "khatt_fonts", None)  # import raises ImportError
         assert "demo" not in available_fonts()
-        with pytest.raises(KeyError, match="pip install khatt-fonts"):
+        with pytest.raises(KeyError, match=r"pip install \"khatt\[fonts\]\""):
             font_path("nastaliq")

@@ -105,7 +105,7 @@ class TestFlow:
         assert lines
         assert ink_outside(mask, coverage) == 0
 
-    @pytest.mark.parametrize("font", ["amiri", "lalezar", "cairo", "aref-ruqaa"])
+    @pytest.mark.parametrize("font", ["amiri", "lalezar", "cairo", "noto-naskh"])
     def test_every_font_stays_inside(self, font: str) -> None:
         mask, lines, _, coverage = lay_out(POEM, "circle", font=font)
         assert lines and ink_outside(mask, coverage) == 0

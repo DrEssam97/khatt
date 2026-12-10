@@ -13,14 +13,15 @@ from __future__ import annotations
 
 from pathlib import Path
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 _FONT_DIR = Path(__file__).resolve().parent / "fonts"
 
-# khatt bundles a font for most styles. For the others, the first font here
-# is what the style's own name draws with.
+# khatt bundles a font for the naskh, display and modern styles. For the
+# others, the first font here is what the style's own name draws with.
 _STYLES: dict[str, dict[str, str]] = {
     "kufi": {
+        "reem-kufi": "ReemKufi-Regular.ttf",
         "reem-kufi-fun": "ReemKufiFun[wght].ttf",
         "noto-kufi": "NotoKufiArabic[wght].ttf",
         "kufam": "Kufam[wght].ttf",
@@ -32,11 +33,15 @@ _STYLES: dict[str, dict[str, str]] = {
         "markazi": "MarkaziText[wght].ttf",
         "amiri-quran": "AmiriQuran-Regular.ttf",
     },
+    "ruqaa": {
+        "aref-ruqaa": "ArefRuqaa-Regular.ttf",
+    },
     "nastaliq": {
         "gulzar": "Gulzar-Regular.ttf",
     },
     "display": {
         "jomhuria": "Jomhuria-Regular.ttf",
+        "rakkas": "Rakkas-Regular.ttf",
         "lemonada": "Lemonada[wght].ttf",
         "marhey": "Marhey[wght].ttf",
         "blaka": "Blaka-Regular.ttf",

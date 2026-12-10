@@ -56,6 +56,10 @@ Documentation = "https://dressam97.github.io/khatt/"
 video = [
     "moviepy>=2.2.1",
 ]
+# 25 more fonts, among them aref-ruqaa, rakkas and reem-kufi (bundled before 0.19).
+fonts = [
+    "khatt-fonts>=1.1.0",
+]
 
 [build-system]
 requires = ["hatchling"]
@@ -100,6 +104,10 @@ docs = [
 # `uv sync --extra video --no-group latest-pillow` gets moviepy.
 default-groups = ["dev", "latest-pillow"]
 conflicts = [[{ extra = "video" }, { group = "latest-pillow" }]]
+
+[tool.uv.sources]
+# The fonts extra, from this checkout: khatt-fonts is released from packages/.
+khatt-fonts = { path = "packages/khatt-fonts" }
 
 [tool.ruff]
 line-length = 100

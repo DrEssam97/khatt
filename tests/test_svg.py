@@ -107,7 +107,7 @@ def overlap(a: Image.Image, b: Image.Image) -> float:
 class TestMatchesImages:
     """The SVG is the same text as khatt's images, drawn as outlines."""
 
-    @pytest.mark.parametrize("font", ["amiri", "lalezar", "cairo", "aref-ruqaa", "rubik"])
+    @pytest.mark.parametrize("font", ["amiri", "lalezar", "cairo", "noto-naskh", "rubik"])
     def test_one_line(self, font: str) -> None:
         kwargs = {"font": font, "size_px": 80}
         svg = khatt.render_svg(TEXT, **kwargs)
