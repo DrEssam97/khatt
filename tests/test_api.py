@@ -11,7 +11,7 @@ ASCII_CHARS = set(" .:-=+*#%@\n")
 
 
 def test_version() -> None:
-    assert khatt.__version__ == "0.18.1"
+    assert khatt.__version__ == "0.19.0"
 
 
 def test_render_returns_art() -> None:
