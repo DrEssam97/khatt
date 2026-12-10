@@ -6,6 +6,7 @@
 [![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-blue.svg)](pyproject.toml)
 [![Fonts: OFL](https://img.shields.io/badge/fonts-SIL%20OFL%201.1-lightgrey.svg)](khatt/fonts/LICENSES/)
 [![Total downloads](https://api.pepy.tech/badge/khatt)](https://pepy.tech/projects/khatt)
+[![Try it in your browser](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://khatt-demo.streamlit.app/)
 
 **Correct Arabic text for Python: on images, in videos and in the terminal.**
 Joined letters, right-to-left order and vowel marks in place, the same on Windows,
@@ -16,7 +17,8 @@ macOS and Linux, with no system libraries.
        alt="Pillow draws «مرحبا بالعالم» broken and reversed; khatt draws it joined and vocalized, then braille art of «خط» in a terminal, Arabic video subtitles, and pip install khatt">
 </p>
 
-Try it without installing anything:
+Try it without installing anything, [in your browser](https://khatt-demo.streamlit.app/)
+or in a terminal:
 
 ```bash
 uvx khatt "مرحبا"
