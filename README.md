@@ -72,7 +72,7 @@ and the full API reference.
   types, wipes or stretches the art without breaking a single join. `--frame` puts it in
   a lawha frame and `--canvas social` sizes it for a post. `--arabizi` takes Arabizi
   (`7abibi`) and writes it in Arabic letters first.
-- **Any font.** Eight bundled OFL fonts in Naskh, Kufi, Ruqaa and display styles, 22 more
+- **Any font.** Five bundled OFL fonts in Naskh, modern and display styles, 25 more
   with `pip install khatt-fonts`, or your own `.ttf`/`.otf`, with fallback fonts for
   characters it has no glyph for.
 - **The same output everywhere.** khatt shapes and draws text itself with HarfBuzz, so
@@ -413,7 +413,7 @@ import khatt
 khatt.word_art("خط جميل", effect="gold", size_px=200).save("gold.png")
 
 # Any font works. Heavy ones show effects best, so word_art starts with lalezar.
-khatt.word_art("خط جميل", effect="neon", font="rakkas").save("neon.png")
+khatt.word_art("خط جميل", effect="neon", font="rakkas").save("neon.png")  # from khatt-fonts
 
 # Or straight onto your own image: draw_text and overlay both take an effect.
 khatt.overlay(poster, "عرض خاص", (60, 40, 1140, 300), font="lalezar", effect="fire")
@@ -959,26 +959,25 @@ terminal characters.
 
 ## Fonts
 
-khatt bundles eight Arabic fonts:
+khatt bundles five Arabic fonts:
 
 | Font | Family | Character |
 |---|---|---|
 | `amiri` (default) | Amiri | Classical naskh, rich calligraphic detail |
-| `aref-ruqaa` | Aref Ruqaa | Ruqaa, the everyday handwritten style |
 | `cairo` | Cairo | Geometric, modern, bold strokes |
 | `lalezar` | Lalezar | Heavy display letters, the default for word art |
-| `noto-naskh` | Noto Naskh Arabic | Clean, highly legible naskh |
-| `rakkas` | Rakkas | Bold, brushy display letters |
-| `reem-kufi` | Reem Kufi | Modern Kufi, geometric and upright |
+| `noto-naskh` | Noto Naskh Arabic | Clean, highly legible naskh, the fallback for missing letters |
 | `rubik` | Rubik | Strong Latin + Arabic pairing for mixed text |
 
-A style name works as a font too: `naskh`, `ruqaa`, `kufi`, `display` and `modern`.
+A style name works as a font too: `naskh`, `display` and `modern`.
 
 All fonts are licensed under the SIL Open Font License 1.1, preserved verbatim in
 [`khatt/fonts/LICENSES/`](khatt/fonts/LICENSES/).
 
-**More fonts.** `pip install khatt-fonts` adds 22 more open Arabic fonts in their own
-package, so khatt itself stays small. khatt finds them on its own, and they are used by
+**More fonts.** `pip install "khatt[fonts]"` (or `pip install khatt-fonts`) adds 25 more
+open Arabic fonts in their own package, so khatt itself stays small. `aref-ruqaa`, `rakkas`
+and `reem-kufi`, bundled before khatt 0.19, are among them, with the `kufi` and `ruqaa`
+styles. khatt finds them on its own, and they are used by
 name, like the bundled ones:
 
 ![Arabic fonts from khatt-fonts](docs/assets/khatt-fonts.jpg)
@@ -990,10 +989,11 @@ khatt.draw_text(image, (40, 40), "مرحبا", font="gulzar")
 
 | Style | Fonts |
 |---|---|
-| `kufi` | `reem-kufi-fun`, `noto-kufi`, `kufam`, `qahiri` |
+| `kufi` | `reem-kufi`, `reem-kufi-fun`, `noto-kufi`, `kufam`, `qahiri` |
 | `naskh` | `scheherazade`, `lateef`, `markazi`, `amiri-quran` |
+| `ruqaa` | `aref-ruqaa` |
 | `nastaliq` | `gulzar` |
-| `display` | `jomhuria`, `lemonada`, `marhey`, `blaka`, `blaka-hollow`, `katibeh`, `mirza`, `el-messiri`, `changa` |
+| `display` | `jomhuria`, `rakkas`, `lemonada`, `marhey`, `blaka`, `blaka-hollow`, `katibeh`, `mirza`, `el-messiri`, `changa` |
 | `handwriting` | `playpen` |
 | `modern` | `tajawal`, `almarai`, `alexandria` |
 

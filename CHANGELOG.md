@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Three bundled fonts moved to the optional `khatt-fonts` package (1.1.0):
+  `aref-ruqaa`, `rakkas` and `reem-kufi`, with the `kufi` and `ruqaa` styles. khatt
+  keeps `amiri`, `cairo`, `lalezar`, `noto-naskh` and `rubik`, and its wheel goes from
+  1.30 to 1.09 MB. `pip install "khatt[fonts]"` brings them back under the same names; using
+  one without it raises a `KeyError` that says what to install.
+
+### Added
+
+- A `fonts` extra: `pip install "khatt[fonts]"` installs `khatt-fonts`.
+
 ## [0.18.1] - 2026-11-29
 
 ### Fixed

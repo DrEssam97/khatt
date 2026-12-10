@@ -68,7 +68,7 @@ class TestLettersStayJoined:
     """The point of bending the line: no join opens up, and nothing merges."""
 
     @pytest.mark.parametrize("curve", ["arc", "smile", "wave", khatt.Arc(60), khatt.Arc(-200)])
-    @pytest.mark.parametrize("font", ["lalezar", "cairo", "aref-ruqaa", "amiri"])
+    @pytest.mark.parametrize("font", ["lalezar", "cairo", "noto-naskh", "amiri"])
     def test_same_shapes_as_flat_text(self, curve: Any, font: str) -> None:
         # 100 px and up: smaller, a hairline in aref-ruqaa flickers even with no bend at all.
         kwargs: dict[str, Any] = {"font": font, "size_px": 110}

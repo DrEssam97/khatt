@@ -1,14 +1,17 @@
 # khatt-fonts
 
-22 more open Arabic fonts for [khatt](https://github.com/DrEssam97/khatt), grouped by
-calligraphy style, on top of the 8 khatt bundles. They live in their own package so that
+25 more open Arabic fonts for [khatt](https://github.com/DrEssam97/khatt), grouped by
+calligraphy style, on top of the 5 khatt bundles. They live in their own package so that
 khatt itself stays small.
 
 ```bash
-pip install khatt-fonts
+pip install khatt-fonts   # or: pip install "khatt[fonts]"
 ```
 
 khatt finds the package on its own. Use a font by its name:
+
+`aref-ruqaa`, `rakkas` and `reem-kufi` were bundled with khatt before 0.19, and moved
+here in khatt-fonts 1.1.0.
 
 ```python
 import khatt
@@ -23,10 +26,11 @@ khatt "خط جميل" --effect neon --font marhey -o neon.png
 
 | Style | Fonts |
 |---|---|
-| `kufi` | `reem-kufi-fun`, `noto-kufi`, `kufam`, `qahiri` |
+| `kufi` | `reem-kufi`, `reem-kufi-fun`, `noto-kufi`, `kufam`, `qahiri` |
 | `naskh` | `scheherazade`, `lateef`, `markazi`, `amiri-quran` |
+| `ruqaa` | `aref-ruqaa` |
 | `nastaliq` | `gulzar` |
-| `display` | `jomhuria`, `lemonada`, `marhey`, `blaka`, `blaka-hollow`, `katibeh`, `mirza`, `el-messiri`, `changa` |
+| `display` | `jomhuria`, `rakkas`, `lemonada`, `marhey`, `blaka`, `blaka-hollow`, `katibeh`, `mirza`, `el-messiri`, `changa` |
 | `handwriting` | `playpen` |
 | `modern` | `tajawal`, `almarai`, `alexandria` |
 
@@ -35,7 +39,7 @@ some Persian letters too.
 
 ## Licences
 
-All 22 fonts are under the SIL Open Font License 1.1 and are unmodified copies from
+All 25 fonts are under the SIL Open Font License 1.1 and are unmodified copies from
 [google/fonts](https://github.com/google/fonts). Each font's licence and copyright
 notice is in [`src/khatt_fonts/licenses/`](src/khatt_fonts/licenses/). The code in this
 package is under the MIT licence.

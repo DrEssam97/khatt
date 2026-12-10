@@ -5,7 +5,7 @@ itself each time these docs are built, so they show the version you are reading 
 
 ## Fonts
 
-The eight bundled fonts. `pip install khatt-fonts` adds 22 more, and any `.ttf` or
+The five bundled fonts. `pip install "khatt[fonts]"` adds 25 more, and any `.ttf` or
 `.otf` file works too.
 
 ```{include} _generated/fonts.md
