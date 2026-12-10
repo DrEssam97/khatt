@@ -1,0 +1,6 @@
+# Read by Streamlit Community Cloud for the app in this folder.
+[theme]
+primaryColor = "#c8962e"
+
+[client]
+toolbarMode = "minimal"
