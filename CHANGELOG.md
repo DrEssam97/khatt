@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-10
+
 ### Changed
 
 - Three bundled fonts moved to the optional `khatt-fonts` package (1.1.0):
@@ -501,7 +503,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   83-test suite at ≥85% enforced coverage on a 3.10 to 3.13 × Ubuntu/Windows
   CI matrix.
 
-[Unreleased]: https://github.com/DrEssam97/khatt/compare/v0.18.1...HEAD
+[Unreleased]: https://github.com/DrEssam97/khatt/compare/v0.19.0...HEAD
+[0.19.0]: https://github.com/DrEssam97/khatt/compare/v0.18.1...v0.19.0
 [0.18.1]: https://github.com/DrEssam97/khatt/compare/v0.18.0...v0.18.1
 [0.18.0]: https://github.com/DrEssam97/khatt/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/DrEssam97/khatt/compare/v0.16.0...v0.17.0
