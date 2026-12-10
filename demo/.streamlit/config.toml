@@ -1,6 +1,10 @@
 # Read by Streamlit Community Cloud for the app in this folder.
-[theme]
-primaryColor = "#c8962e"
+# Both themes, so the page follows the visitor's light or dark setting.
+[theme.light]
+primaryColor = "#b8862a"
+
+[theme.dark]
+primaryColor = "#e0b04a"
 
 [client]
 toolbarMode = "minimal"
