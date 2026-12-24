@@ -181,12 +181,12 @@ def text(
 
     Takes ``ImageDraw.text``'s arguments. ``direction``, ``features``, ``language``
     and ``embedded_color`` only apply to text Pillow draws: khatt lays Arabic out
-    itself. Arabic is drawn on RGB, RGBA, L and LA images; on other modes Pillow
-    draws everything.
+    itself. Arabic is drawn on RGB, RGBA, L, LA and 1-bit images; on other modes
+    Pillow draws everything.
     """
     arabic = _arabic(text)
     image = draw._image  # the image the ImageDraw draws on
-    if arabic is None or image.mode not in ("RGB", "RGBA", "L", "LA"):
+    if arabic is None or image.mode not in ("RGB", "RGBA", "L", "LA", "1"):
         _ORIGINALS["text"](
             draw,
             xy,
@@ -214,6 +214,9 @@ def text(
         "stroke_width": stroke_width,
         **options,
     }
+    if image.mode == "1":
+        _text_1bit(image, xy, arabic, fill, stroke_fill, layout)
+        return
     color = _ink(draw, fill)
     outline = None if stroke_fill is None else _ink(draw, stroke_fill)
     if image.mode in ("RGB", "RGBA"):
@@ -234,6 +237,52 @@ def text(
     )
     gray = tile.convert("LA")
     image.paste(gray if image.mode == "LA" else gray.getchannel("L"), (left, top), tile)
+
+
+def _level(fill: Any) -> int:
+    """Pillow's ``fill`` as the value a 1-bit image stores (white when not given)."""
+    if fill is None:
+        return 255
+    if isinstance(fill, str):
+        return int(ImageColor.getcolor(fill, "L"))  # type: ignore[arg-type]
+    if isinstance(fill, int | float):
+        return round(fill)
+    return round(fill[0])
+
+
+def _text_1bit(
+    image: Image.Image,
+    xy: tuple[float, float],
+    arabic: str,
+    fill: Any,
+    stroke_fill: Any,
+    layout: dict[str, Any],
+) -> None:
+    """Draw ``arabic`` on a 1-bit image, as label and receipt printers take it.
+
+    The text is drawn smooth on a tile first, with the fill in white and any stroke
+    in black. Pixels at least half covered are then set to ``fill`` or ``stroke_fill``,
+    stored as Pillow stores them on a 1-bit image.
+    """
+    left, top, right, bottom = text_bbox(arabic, xy=xy, **layout)
+    if right <= left or bottom <= top:
+        return
+    tile = Image.new("RGBA", (right - left, bottom - top), (0, 0, 0, 0))
+    draw_text(
+        tile,
+        (xy[0] - left, xy[1] - top),
+        arabic,
+        fill=(255, 255, 255, 255),
+        stroke_fill=None if stroke_fill is None else (0, 0, 0, 255),
+        **layout,
+    )
+    covered = tile.getchannel("A").point(lambda alpha: 255 if alpha >= 128 else 0)
+    light = tile.convert("L").point(lambda value: 255 if value >= 128 else 0)
+    if stroke_fill is not None:
+        image.paste(_level(stroke_fill), (left, top, right, bottom), covered)
+    inside = Image.new("L", tile.size, 0)
+    inside.paste(light, (0, 0), covered)
+    image.paste(_level(fill), (left, top, right, bottom), inside)
 
 
 def textbbox(

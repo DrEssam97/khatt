@@ -76,10 +76,56 @@ class TestText:
         assert image.getchannel("L").tobytes() == colour.convert("L").tobytes()
 
     def test_other_modes_go_to_pillow(self) -> None:
+        image = Image.new("P", (360, 80), 1)
+        khatt.pillow.text(ImageDraw.Draw(image), (10, 10), ARABIC, fill=0, font=FONT)
+        expected = Image.new("P", (360, 80), 1)
+        ImageDraw.Draw(expected).text((10, 10), ARABIC, fill=0, font=FONT)
+        assert image.tobytes() == expected.tobytes()
+
+    @pytest.mark.parametrize(("ink", "stored"), [(1, 1), (255, 255), ("white", 255)])
+    def test_one_bit(self, ink: object, stored: int) -> None:
+        # Label and receipt printers take 1-bit images: the pixels at least half
+        # covered are set, to the value Pillow stores for that fill.
+        image = Image.new("1", (360, 80), 0)
+        khatt.pillow.text(ImageDraw.Draw(image), (10, 10), ARABIC, fill=ink, font=FONT)
+        smooth = Image.new("L", (360, 80), 0)
+        khatt.pillow.text(ImageDraw.Draw(smooth), (10, 10), ARABIC, fill=255, font=FONT)
+        assert [value != 0 for value in image.getdata()] == [
+            value >= 128 for value in smooth.getdata()
+        ]
+        assert set(image.getdata()) == {0, stored}
+
+    def test_one_bit_black_on_white(self) -> None:
         image = Image.new("1", (360, 80), 1)
         khatt.pillow.text(ImageDraw.Draw(image), (10, 10), ARABIC, fill=0, font=FONT)
-        expected = Image.new("1", (360, 80), 1)
-        ImageDraw.Draw(expected).text((10, 10), ARABIC, fill=0, font=FONT)
+        smooth = Image.new("L", (360, 80), 255)
+        khatt.pillow.text(ImageDraw.Draw(smooth), (10, 10), ARABIC, fill=0, font=FONT)
+        assert [value == 0 for value in image.getdata()] == [
+            value < 128 for value in smooth.getdata()
+        ]
+
+    def test_one_bit_stroke(self) -> None:
+        def on_pixels(fill: int) -> int:
+            image = Image.new("1", (360, 80), 0)
+            khatt.pillow.text(
+                ImageDraw.Draw(image),
+                (10, 10),
+                ARABIC,
+                fill=fill,
+                font=FONT,
+                stroke_width=2,
+                stroke_fill=1,
+            )
+            return sum(value != 0 for value in image.getdata())
+
+        # The fill draws over the stroke: off inside, the stroke left as an outline.
+        assert 0 < on_pixels(0) < on_pixels(1)
+
+    def test_one_bit_latin_goes_to_pillow(self) -> None:
+        image = Image.new("1", (360, 80), 0)
+        khatt.pillow.text(ImageDraw.Draw(image), (10, 10), "Label 42", fill=1, font=FONT)
+        expected = Image.new("1", (360, 80), 0)
+        ImageDraw.Draw(expected).text((10, 10), "Label 42", fill=1, font=FONT)
         assert image.tobytes() == expected.tobytes()
 
     def test_default_font_and_size(self) -> None:
