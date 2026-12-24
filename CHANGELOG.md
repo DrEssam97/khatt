@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `khatt.pillow.text` draws Arabic on 1-bit (mode `"1"`) images too, the kind label
+  and receipt printers take. The text is drawn smooth first, and the pixels at least
+  half covered are set to the fill, so `fill=1` and `fill=255` work as they do in
+  Pillow. Before, Arabic on these images went to Pillow unchanged.
+
 ## [0.19.0] - 2026-12-10
 
 ### Changed
